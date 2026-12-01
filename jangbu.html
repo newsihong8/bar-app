@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16241F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="살림장부">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com/macros/s/AKfycbx66SEytCa6WBbCzeBb9FYwCENDgx7YFBz5Er93_HDzG1KaYIhwk7fmNScBFD2TIIFmvg/exec https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="jangbu.webmanifest">
+<link rel="apple-touch-icon" href="jangbu-180.png">
+<link rel="icon" type="image/png" href="jangbu-180.png">
+<title>살림장부</title>
+<style id="lockCss">
+  * { box-sizing: border-box; margin: 0; }
+  body.lock { font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; display: grid; place-items: center; background: #16241F radial-gradient(700px 400px at 50% 0, #2E4A40 0, transparent 70%); min-height: 100vh; min-height: 100dvh; padding: 1.5rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  body.lock > :not(#lockForm) { display: none !important; }
+  .lockbox { width: min(360px, 100%); display: grid; gap: .8rem; text-align: center; color: #F3EFE6; }
+  .lockbox h1 { font-family: "Iowan Old Style", "AppleMyungjo", "Nanum Myeongjo", serif; font-size: 1.9rem; }
+  .lockbox p { color: #B9C4BC; font-size: .95rem; line-height: 1.6; margin-bottom: .4rem; }
+  .lockbox .sealbig { width: 64px; height: 64px; border: 2.5px solid #D9533F; color: #F3EFE6; border-radius: 9px; display: grid; place-items: center; font-family: "AppleMyungjo", serif; font-size: 2.2rem; transform: rotate(-4deg); margin: 0 auto .4rem; }
+  .lockbox input { font: inherit; border: 1px solid #ffffff33; background: #ffffff10; color: #fff; border-radius: 10px; padding: .85rem 1rem; font-size: 1.1rem; text-align: center; letter-spacing: .15em; width: 100%; }
+  .lockbox input:focus { outline: 0; border-color: #fff; } .lockbox input::placeholder { color: #8E9C94; letter-spacing: 0; } .lockbox input[type=text] { letter-spacing: 0; }
+  .lockbox button { font: inherit; cursor: pointer; background: #FBF9F4; color: #16241F; border: 0; border-radius: 10px; padding: .9rem; font-size: 1rem; font-weight: 700; } .lockbox button:disabled { opacity: .45; }
+  .lockbox small { color: #F0A58F; min-height: 1.3em; font-size: .88rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body class="lock">
+<form id="lockForm" class="lockbox" autocomplete="off">
+  <span class="sealbig">帳</span>
+  <h1>살림장부</h1>
+  <p id="lockMsg">여는 중입니다…</p>
+  <input id="pw2" type="password" hidden>
+  <input id="pw1" type="password" inputmode="numeric" placeholder="비밀번호" autocomplete="off" hidden>
+  <input id="devName" type="text" placeholder="이 기기 이름 (예: 시홍 폰, 정빈 폰)" maxlength="20" autocomplete="off" hidden>
+  <button id="lockBtn" hidden>열기</button>
+  <small id="lockErr"></small>
+</form>
+<script>
+/* 살림장부 껍데기. 이 페이지에는 자료도, 장부 화면 코드도 없습니다.
+   등록된 기기에서 비밀번호가 맞으면 그때 서버에서 화면과 자료를 받아 옵니다. */
+if (top !== self) document.documentElement.remove();   // 다른 페이지 안에 끼워 넣어 여는 것 차단
+(async () => {
+  const API = 'https://script.google.com/macros/s/AKfycbx66SEytCa6WBbCzeBb9FYwCENDgx7YFBz5Er93_HDzG1KaYIhwk7fmNScBFD2TIIFmvg/exec';
+  const q = s => document.querySelector(s), msg = q('#lockMsg'), err = q('#lockErr'), p1 = q('#pw1'), p2 = q('#pw2'), nm = q('#devName'), btn = q('#lockBtn'), form = q('#lockForm');
+  const LS = localStorage, SS = sessionStorage;
+  const NET = window.fetch.bind(window);          // 진짜 통신. 아래에서 window.fetch를 통역으로 바꾸기 전에 잡아 둠
+  let busy = 0;
+  async function api(a, body) {
+    const r = await NET(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ a, dev: LS.getItem('salimDev') || '', sess: SS.getItem('salimSess') || '' }, body || {})) });
+    return r.json();
+  }
+  const keep = j => { if (j.dev) LS.setItem('salimDev', j.dev); if (j.sess) SS.setItem('salimSess', j.sess); };
+  const show = (...els) => [p1, p2, nm, btn].forEach(e => e.hidden = !els.includes(e));
+
+  /* 장부 화면 코드가 쓰는 주소(/api/…)를 구글 서버 호출로 바꿔 주는 통역 */
+  const res = (s, body) => ({ ok: s >= 200 && s < 300, status: s, json: async () => body });
+  const strip = j => { const s = j.s; delete j.s; return s; };
+  const b64 = async blob => { const u = new Uint8Array(await new Response(blob).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  let first = null;                                   // 처음 한 번은 이미 받아 둔 자료를 그대로 건넴
+  async function bridge(url, opt) {
+    opt = opt || {}; const path = String(url).split('?')[0], m = (opt.method || 'GET').toUpperCase(), body = () => JSON.parse(opt.body || '{}');
+    let j;
+    if (path === '/api/data' && m === 'GET') { if (first) { j = first; first = null; return res(j.data ? 200 : 404, j); } j = await api('data'); }
+    else if (path === '/api/data') j = await api('save', { base: (opt.headers || {})['X-Base-Rev'], restore: String(url).includes('restore'), data: JSON.parse(opt.body) });
+    else if (path === '/api/rev') j = await api('rev');
+    else if (path === '/api/info') j = await api('info');
+    else if (path === '/api/backups') { j = await api('backups'); return res(strip(j), j.list || []); }
+    else if (path.startsWith('/api/backup/')) { j = await api('backup', { name: decodeURIComponent(path.slice(12)) }); return res(strip(j), j.data || j); }
+    else if (path === '/api/logout') { j = await api('logout'); SS.removeItem('salimSess'); }
+    else if (path === '/api/lock-all') { j = await api('lockAll'); SS.removeItem('salimSess'); }
+    else if (path === '/api/password') { j = await api('password', body()); keep(j); }
+    else if (path === '/api/pair-code') j = await api('pairCode');
+    else if (path === '/api/device-remove') j = await api('devRemove', body());
+    else if (path === '/api/receipt') { j = await api('receipt', { b64: await b64(opt.body) }); return res(strip(j), j.lines || j); }
+    else if (path === '/api/xlsx') { try { return res(200, await window.readXlsx(opt.body)); } catch (e) { return res(400, { error: e.message || '엑셀을 읽지 못했습니다' }); } }
+    else return res(404, { error: 'not found' });
+    const s = strip(j); if (s === 401) SS.removeItem('salimSess');
+    if (s >= 500 && m === 'GET') throw new Error(j.error || '서버 오류');
+    return res(s, j);
+  }
+
+  async function openApp() {
+    msg.textContent = '장부를 여는 중입니다…'; show();
+    const j = await api('open');
+    if (j.s !== 200 || !j.bundle) { SS.removeItem('salimSess'); return start(); }
+    first = { rev: j.rev, me: j.me, data: j.data };
+    window.CLOUD = true; window.fetch = bridge;
+    history.replaceState(null, '', location.pathname + (location.hash.startsWith('#setup') ? '' : location.hash));
+    form.remove(); q('#lockCss').remove(); document.body.className = '';
+    const st = document.createElement('style'); st.textContent = j.bundle.css; document.head.appendChild(st);
+    document.body.insertAdjacentHTML('afterbegin', j.bundle.body);
+    const sc = document.createElement('script'); sc.textContent = j.bundle.js; document.body.appendChild(sc);
+  }
+
+  async function start() {
+    err.textContent = '';
+    const key = (location.hash.match(/^#setup=([0-9a-f]{32,})$/) || [])[1];
+    let st;
+    try { if (SS.getItem('salimSess') && !key) return await openApp(); st = await api('state'); }
+    catch (e) { msg.textContent = '연결하지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.'; btn.textContent = '다시 시도'; show(btn); form.onsubmit = ev => { ev.preventDefault(); location.reload(); }; return; }
+    let mode = key ? 'setup' : st.device ? 'login' : 'pair';
+    if (mode === 'setup') {
+      msg.textContent = '처음 한 번, 장부를 잠글 비밀번호를 직접 정해 주세요. (숫자 4자리 이상)';
+      p1.placeholder = '새 비밀번호'; p2.placeholder = '한 번 더'; p2.type = 'password'; p2.inputMode = 'numeric'; nm.value = nm.value || '맥'; btn.textContent = '비밀번호 정하고 열기';
+      form.insertBefore(p1, p2); show(p1, p2, nm, btn); p1.focus();
+    } else if (mode === 'pair') {
+      msg.textContent = st.setup ? '아직 준비 중인 장부입니다.' : '처음 여는 기기입니다. 이미 등록된 기기의 장부 → 자료 관리 → “새 기기 등록 코드 만들기”에 나오는 6자리와 비밀번호를 넣어 주세요. 한 번만 하면 됩니다.';
+      if (st.setup) return show();
+      p2.type = 'text'; p2.inputMode = 'numeric'; p2.placeholder = '등록 코드 6자리'; p2.autocomplete = 'one-time-code'; btn.textContent = '이 기기 등록하고 열기';
+      show(p1, p2, nm, btn); p2.focus();
+    } else { msg.textContent = '비밀번호를 넣어 주세요.'; btn.textContent = '열기'; show(p1, btn); p1.focus(); }
+    form.onsubmit = async ev => {
+      ev.preventDefault(); if (busy) return; err.textContent = '';
+      if (mode === 'setup' && p1.value !== p2.value) { err.textContent = '두 칸이 서로 다릅니다.'; return; }
+      if (mode !== 'login' && !nm.value.trim()) { err.textContent = '이 기기 이름을 적어 주세요.'; return; }
+      busy = 1; btn.disabled = true; const label = btn.textContent; btn.textContent = '확인 중…';
+      try {
+        const f = { name: nm.value.trim() }; f['password'] = p1.value;   // 입력 칸의 값을 그대로 서버로 (이 파일에 비밀번호가 적혀 있는 것이 아님)
+        if (mode === 'setup') f.key = key; if (mode === 'pair') f.code = p2.value.trim();
+        const j = await api(mode, f);
+        if (j.s === 200) { keep(j); p1.value = p2.value = ''; busy = 0; btn.disabled = false; return await openApp(); }
+        err.textContent = j.error || '열지 못했습니다.'; p1.value = ''; if (mode === 'setup') p2.value = ''; p1.focus();
+      } catch (e) { err.textContent = '연결하지 못했습니다. 잠시 뒤 다시 해 주세요.'; }
+      busy = 0; btn.disabled = false; btn.textContent = label;
+    };
+  }
+  start();
+})();
+</script>
+</body>
+</html>
