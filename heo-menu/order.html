@@ -3,41 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
 <title>주문 확인 — 허성원명가</title>
-<meta name="theme-color" content="#4A3A32">
-<link rel="icon" href="https://lh3.googleusercontent.com/d/1XzffDQ1uhQLy2fssPW6fEdybGB8v7j3a">
-<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1XzffDQ1uhQLy2fssPW6fEdybGB8v7j3a">
-<style>#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F6EFE3;color:#6E5850;font:15px -apple-system,"Apple SD Gothic Neo",sans-serif;z-index:99}#boot img{width:84px;height:84px;border-radius:50%}#boot a{color:#D9572B;font-weight:700}</style>
+<link rel="icon" href="assets/logo-round.png">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/variant-a.css">
+<link rel="stylesheet" href="assets/order.css">
+<link rel="stylesheet" href="assets/app.css">
 </head>
-<body>
-<div id="boot"><img src="https://lh3.googleusercontent.com/d/1XzffDQ1uhQLy2fssPW6fEdybGB8v7j3a" alt=""><p id="bootmsg">불러오는 중…</p></div>
-<script>
-(function () {
-  var EXEC = "https://script.google.com/macros/s/AKfycbwn4bD2d3lwhpj3weCM8lamTK0DDyWeazWoo39szk1Sa1gtDAaOfhpYDiLyrpcRWTr1/exec", PAGE = "order";
-  var msg = function (t) { document.getElementById("bootmsg").innerHTML = t; };
-  var A = {};
-  function fix(el) {
-    ["src", "poster", "href"].forEach(function (k) {
-      var v = el.getAttribute && el.getAttribute(k);
-      if (v && v.indexOf("assets/") === 0) { var key; try { key = decodeURIComponent(v.slice(7)); } catch (e) { key = v.slice(7); } if (A[key]) el.setAttribute(k, A[key]); }
-    });
-  }
-  function fixAll(root) { if (root.nodeType !== 1) return; fix(root); root.querySelectorAll("[src^='assets/'],[poster^='assets/'],link[href^='assets/']").forEach(fix); }
-  var t = setTimeout(function () { msg('조금 오래 걸리고 있어요. <a href="javascript:location.reload()">다시 불러오기</a>'); }, 15000);
-  fetch(EXEC + "?p=/bundle/" + PAGE, { redirect: "follow" }).then(function (r) { return r.json(); }).then(function (env) {
-    clearTimeout(t);
-    if (!env || env.status !== 200) throw new Error("bundle");
-    var B = env.data; A = B.assets || {};
-    document.title = B.title;
-    var st = document.createElement("style"); st.textContent = B.css; document.head.appendChild(st);
-    Object.keys(B.bodyAttrs || {}).forEach(function (k) { document.body.setAttribute(k, B.bodyAttrs[k]); });
-    new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === "attributes") fix(m.target); else m.addedNodes.forEach(fixAll); }); })
-      .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "poster", "href"] });
-    document.body.innerHTML = B.body;
-    fixAll(document.body);
-    B.js.forEach(function (code) { var s = document.createElement("script"); s.textContent = code; document.body.appendChild(s); });
-  }).catch(function () { clearTimeout(t); msg('불러오지 못했어요. 인터넷 연결을 확인하고 <a href="javascript:location.reload()">다시 불러오기</a>'); });
-})();
-</script>
+<body data-variant="a">
+<main class="ov" id="ov"><p class="ov-note">주문을 불러오는 중…</p></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/api.js"></script>
+<script src="assets/pay.js"></script>
+<script src="assets/orderview.js"></script>
 </body>
 </html>

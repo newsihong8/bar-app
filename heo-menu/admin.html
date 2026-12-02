@@ -2,48 +2,294 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>허성원명가 메뉴판 관리</title>
-<meta name="theme-color" content="#4A3A32">
 <meta name="robots" content="noindex, nofollow">
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="메뉴판">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" href="https://lh3.googleusercontent.com/d/1XzffDQ1uhQLy2fssPW6fEdybGB8v7j3a">
-<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1XzffDQ1uhQLy2fssPW6fEdybGB8v7j3a">
-<style>#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F6EFE3;color:#6E5850;font:15px -apple-system,"Apple SD Gothic Neo",sans-serif;z-index:99}#boot img{width:84px;height:84px;border-radius:50%}#boot a{color:#D9572B;font-weight:700}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>사모님 메뉴판</title>
+<link rel="icon" href="assets/logo-round.png">
+<link rel="apple-touch-icon" href="assets/logo-round.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4A3A32">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/admin.css">
+<link rel="stylesheet" href="assets/admin-app.css">
 </head>
-<body>
-<div id="boot"><img src="https://lh3.googleusercontent.com/d/1XzffDQ1uhQLy2fssPW6fEdybGB8v7j3a" alt=""><p id="bootmsg">불러오는 중…</p></div>
-<script>
-(function () {
-  var EXEC = "https://script.google.com/macros/s/AKfycbwn4bD2d3lwhpj3weCM8lamTK0DDyWeazWoo39szk1Sa1gtDAaOfhpYDiLyrpcRWTr1/exec", PAGE = "admin";
-  var msg = function (t) { document.getElementById("bootmsg").innerHTML = t; };
-  var A = {};
-  function fix(el) {
-    ["src", "poster", "href"].forEach(function (k) {
-      var v = el.getAttribute && el.getAttribute(k);
-      if (v && v.indexOf("assets/") === 0) { var key; try { key = decodeURIComponent(v.slice(7)); } catch (e) { key = v.slice(7); } if (A[key]) el.setAttribute(k, A[key]); }
-    });
-  }
-  function fixAll(root) { if (root.nodeType !== 1) return; fix(root); root.querySelectorAll("[src^='assets/'],[poster^='assets/'],link[href^='assets/']").forEach(fix); }
-  var t = setTimeout(function () { msg('조금 오래 걸리고 있어요. <a href="javascript:location.reload()">다시 불러오기</a>'); }, 15000);
-  fetch(EXEC + "?p=/bundle/" + PAGE, { redirect: "follow" }).then(function (r) { return r.json(); }).then(function (env) {
-    clearTimeout(t);
-    if (!env || env.status !== 200) throw new Error("bundle");
-    var B = env.data; A = B.assets || {};
-    document.title = B.title;
-    var st = document.createElement("style"); st.textContent = B.css; document.head.appendChild(st);
-    Object.keys(B.bodyAttrs || {}).forEach(function (k) { document.body.setAttribute(k, B.bodyAttrs[k]); });
-    new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === "attributes") fix(m.target); else m.addedNodes.forEach(fixAll); }); })
-      .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "poster", "href"] });
-    document.body.innerHTML = B.body;
-    fixAll(document.body);
-    B.js.forEach(function (code) { var s = document.createElement("script"); s.textContent = code; document.body.appendChild(s); });
-  }).catch(function () { clearTimeout(t); msg('불러오지 못했어요. 인터넷 연결을 확인하고 <a href="javascript:location.reload()">다시 불러오기</a>'); });
-})();
-</script>
+<body class="locked">
+
+<!-- 로그인 (사람 고르기 + 사람별 비밀번호 4자리) -->
+<div class="login" id="login">
+  <div class="pin login-card">
+    <img class="login-logo" src="assets/logo-round.png" alt="">
+    <p>사모님 메뉴판</p>
+    <div class="pin-who" id="lg-who"><button class="on" data-u="s"><i class="av w-s">사</i>사모님</button><button data-u="d"><i class="av w-d">대</i>대표님</button></div>
+    <small class="pin-hint" id="lg-hint">사모님 비밀번호 4자리</small>
+    <div class="pin-dots" id="lg-dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-pad" id="lg-pad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><span></span><button>0</button><button aria-label="지우기">←</button></div>
+    <p class="login-msg" id="lg-msg" role="alert"></p>
+  </div>
+</div>
+
+<aside class="side">
+  <div class="brand"><img src="assets/logo-round.png" alt=""><div><b>메뉴판 관리</b><small>허성원명가</small></div></div>
+  <nav class="nav" id="nav">
+    <button class="on" data-go="list"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>떡 목록</span></button>
+    <button data-go="order"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2V4Z"/><path d="M9 9h6M9 13h4"/></svg><span>주문</span><i class="cnt" data-cnt="order" hidden></i></button>
+    <button data-go="month"><svg viewBox="0 0 24 24"><path d="m12 4 2.5 5 5.500.8-4 3.900.9 5.500L12 16.600 7.100 19.200l.9-5.500-4-3.900 5.500-.8L12 4Z"/></svg><span>이달의 떡</span></button>
+    <button data-go="board"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m4 15 4-4 4 4 3-3 5 5"/></svg><span>가격표</span></button>
+    <button data-go="todo"><svg viewBox="0 0 24 24"><path d="M5 12.500 10 17 19 7"/></svg><span>반영할 일</span><i class="cnt" data-cnt="todo" hidden></i></button>
+    <button data-go="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/></svg><span>설정</span></button>
+  </nav>
+  <button class="me side-me" id="me2" aria-label="들어와 있는 사람 · 바꾸기"><i class="av" data-who></i><span><b data-who-name></b><small>으로 들어와 있음 · 바꾸기</small></span></button>
+  <p class="also-side" data-also hidden></p>
+  <a class="preview-link" href="./" target="_blank" rel="noopener">손님 화면 보기 ↗</a>
+</aside>
+
+<div class="app">
+  <header class="bar"><h1 id="title">떡 목록</h1><button class="me" id="me" aria-label="들어와 있는 사람 · 바꾸기"><i class="av" data-who></i><span data-who-name></span><em class="also" data-also hidden></em></button><a class="ghost" href="./" target="_blank" rel="noopener">손님 화면 보기</a></header>
+  <p class="also-bar" data-also hidden></p>
+
+  <!-- 1. 떡 목록 (+ PC에서는 오른쪽에 수정 화면) -->
+  <section class="page on" id="p-list">
+    <div class="col-list">
+      <div class="list-tools">
+        <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg><input placeholder="떡 이름 검색" id="q" aria-label="떡 이름 검색"></label>
+        <button class="btn fill" id="add">+ 떡 추가</button>
+      </div>
+      <div class="chips" id="cats"></div>
+      <p class="hint">줄을 누르면 수정 · <b>≡</b> 를 끌면 순서가 바뀝니다 · <a href="#" class="link" data-go="set">종류 전체 가격 한 번에 올리기</a></p>
+      <ul class="items" id="items"></ul>
+    </div>
+
+    <!-- 떡 추가·수정 -->
+    <div class="col-edit" id="edit">
+      <header class="edit-head"><button class="back" id="back" aria-label="뒤로">←</button><h2 id="e-title">떡을 골라 주세요</h2><span class="saved" id="saved"></span></header>
+      <div class="edit-body">
+        <div class="e-empty" id="e-empty">왼쪽 목록에서 떡을 누르거나 [+ 떡 추가]를 눌러 주세요.</div>
+        <fieldset><legend>사진 <small>첫 사진이 목록에 보이는 대표 사진</small></legend>
+          <div class="photos" id="photos"></div>
+          <input type="file" id="f-cam" accept="image/*" capture="environment" hidden>
+          <input type="file" id="f-album" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden>
+          <p class="help">사진을 누르면 대표로 바꿀 수 있어요. 사진·GIF는 한 장에 8MB까지 올릴 수 있어요. 목록에서는 정사각형으로 잘려 보입니다.</p>
+        </fieldset>
+
+        <fieldset><legend>영상 <small>둘 중 편한 방법으로, 둘 다 넣어도 됩니다</small></legend>
+          <div class="seg" id="vseg"><button class="on" data-v="up">직접 올리기</button><button data-v="link">링크 붙이기</button></div>
+          <div class="vpane on" data-v="up">
+            <button class="drop" id="v-drop"><svg viewBox="0 0 24 24"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 15v4h14v-4"/></svg><b>휴대폰 영상 고르기</b><small>앨범에서 고르거나 바로 촬영 · 60MB까지 · 1분 이내 권장</small></button>
+            <input type="file" id="f-video" accept="video/mp4,video/quicktime,video/webm,video/*" hidden>
+          </div>
+          <div class="vpane" data-v="link">
+            <div class="link-row"><input id="v-url" placeholder="인스타 릴스 · 유튜브 쇼츠 주소 붙여넣기" inputmode="url"><button class="btn line" id="v-add">붙이기</button></div>
+            <p class="help" id="v-help">릴스·쇼츠 화면의 [공유] → [링크 복사]로 얻은 주소를 붙여 주세요.</p>
+          </div>
+          <ul class="videos" id="videos"></ul>
+        </fieldset>
+
+        <fieldset><legend>기본 정보</legend>
+          <label class="field"><span>이름</span><input id="e-name" maxlength="40"></label>
+          <label class="field"><span>종류</span><select id="e-cat"></select></label>
+          <label class="field"><span>설명</span><textarea rows="2" id="e-desc" maxlength="300"></textarea></label>
+        </fieldset>
+
+        <fieldset><legend>떡 안내 <small>손님 상세 화면에 보여요</small></legend>
+          <div class="gmode" id="gmode"><div><b>종류 기본 문구 쓰기</b><small id="gmode-t"></small></div><button class="sw on" role="switch" id="g-def" aria-label="종류 기본 문구 쓰기"></button></div>
+          <label class="gfield"><span>이런 떡이에요 <small>특징</small></span><textarea rows="2" id="g-feat" maxlength="120"></textarea></label>
+          <label class="gfield"><span>보관은 이렇게</span><textarea rows="2" id="g-keep" maxlength="120"></textarea></label>
+          <label class="gfield"><span>맛있게 먹는 법</span><textarea rows="2" id="g-eat" maxlength="120"></textarea></label>
+          <p class="help">기본 문구는 일반 상식으로 쓴 예시라, 실제로 내보내기 전에 사모님 확인이 필요합니다. 스위치를 끄면 이 떡만 다른 문구로 적을 수 있어요. 종류 공통 문구는 [설정]에서 한꺼번에 고칩니다. 비워 두면 그 줄은 손님 화면에 안 나옵니다.</p>
+        </fieldset>
+
+        <fieldset><legend>단위·가격 <small>줄을 추가해 단위마다 가격을 적어요</small></legend>
+          <div class="unit-head"><span>단위</span><span>가격(원)</span><span>메모</span><span></span></div>
+          <div id="units"></div>
+          <div class="quick"><span>자주 쓰는 단위</span><div id="quick"></div></div>
+          <button class="btn dashed" id="addunit">+ 줄 추가</button>
+          <p class="help">가격을 비우면 손님 화면에 ‘문의’로 나와요.<span class="order-only"> ‘최소’ 칸에 숫자를 넣으면 그 수량부터 주문받아요.</span></p>
+        </fieldset>
+
+        <fieldset><legend>배지 <small>손님 화면에 표시됩니다</small></legend>
+          <ul class="toggles">
+            <li><div><b>신메뉴</b><small>‘새로 나온 떡’ 줄에 올라갑니다</small></div><button class="sw" role="switch" data-b="new" aria-label="신메뉴"></button></li>
+            <li><div><b>이달의 떡</b><small>맨 위 큰 사진으로 소개 · 3개까지</small></div><button class="sw" role="switch" data-b="month" aria-label="이달의 떡"></button></li>
+            <li><div><b>당일 구매 가능</b></div><button class="sw" role="switch" data-b="today" aria-label="당일 구매 가능"></button></li>
+            <li><div><b>예약 필요</b><small>받는 날 <input class="mini" id="e-days" inputmode="numeric" maxlength="2" aria-label="예약 며칠 전"> 일 전까지</small></div><button class="sw" role="switch" data-b="reserve" aria-label="예약 필요"></button></li>
+            <li><div><b>제철</b><small><input class="mini wide" id="e-sfrom" inputmode="numeric" maxlength="3" aria-label="제철 시작 달">월 ~ <input class="mini wide" id="e-sto" inputmode="numeric" maxlength="3" aria-label="제철 끝 달">월 · 지나면 자동으로 꺼집니다</small></div><button class="sw" role="switch" data-b="season" aria-label="제철"></button></li>
+            <li><div><b>오늘 품절</b><small>내일 아침 자동으로 풀립니다</small></div><button class="sw" role="switch" data-b="soldout" aria-label="오늘 품절"></button></li>
+            <li><div><b>바로 결제 받기</b><small>끄면 이 떡은 ‘문의’로만 주문받습니다 · 하루 최대 <input class="mini" id="e-max" inputmode="numeric" maxlength="3" aria-label="하루 최대 건수"> 건 (0은 제한 없음)</small></div><button class="sw" role="switch" data-b="pay" aria-label="바로 결제 받기"></button></li>
+            <li><div><b>숨기기</b><small>손님 화면에서 잠시 내립니다</small></div><button class="sw" role="switch" data-b="hidden" aria-label="숨기기"></button></li>
+          </ul>
+        </fieldset>
+        <button class="btn line wide del-item" id="del-item">이 떡 지우기</button>
+      </div>
+      <footer class="edit-foot"><button class="btn line" id="pv">손님 화면 미리보기</button><button class="btn fill" id="save">저장</button></footer>
+    </div>
+  </section>
+
+  <!-- 주문 관리 (예약·결제) -->
+  <section class="page" id="p-order">
+    <div class="paybar" id="paybar"><span><b id="paybar-t">온라인 결제 받는 중</b><small>바쁠 때는 여기서 바로 끌 수 있어요</small></span><button class="sw" role="switch" data-cfg="pay" aria-label="온라인 결제 받기"></button></div>
+    <p class="testpay" id="testpay">지금은 <b>시험 결제</b>만 받아요. 손님 결제 단계에서 실제 돈은 오가지 않습니다.</p>
+    <div class="o-sum"><div><small>새 주문</small><b id="os-new">0</b></div><div><small>오늘 나갈 주문</small><b id="os-today">0</b></div><div><small>이번 주 결제 금액 (시험)</small><b id="os-week">0원</b></div></div>
+    <div class="seg3" id="oseg"><button class="on" data-s="new">새 주문 <i id="oc-new"></i></button><button data-s="ing">준비 중 <i id="oc-ing"></i></button><button data-s="done">완료·취소</button></div>
+    <ul class="orders" id="orders"></ul>
+    <p class="help">새 주문은 이 화면을 열어 두면 몇 초마다 다시 불러와 표시합니다. 휴대폰 알림은 아직 없어요. [확정]을 누르면 손님에게 보낼 확정 문자를 휴대폰 문자 앱에 써 드립니다(보내기는 직접 눌러 주세요).</p>
+  </section>
+
+  <!-- 2. 이달의 떡 -->
+  <section class="page" id="p-month">
+    <p class="lead">맨 위에 크게 보여 줄 떡을 1~3개 고릅니다. 기간이 끝나면 자동으로 내려갑니다.</p>
+    <div class="period"><span>보여 줄 기간</span><input type="date" id="m-from" aria-label="시작"> ~ <input type="date" id="m-to" aria-label="끝"></div>
+    <div class="slots" id="slots"></div>
+    <div class="foot-row"><a class="btn line" href="./" target="_blank" rel="noopener">손님 화면 미리보기</a><button class="btn fill" id="m-save">저장</button></div>
+
+    <h3 class="sub">이달의 소식 <small>사진 · GIF(움짤) · 영상</small></h3>
+    <p class="lead">“딸기모찌 시작했어요”, “설 예약 받습니다” 같은 짧은 알림입니다. 손님 화면의 신메뉴 아래에 나옵니다.</p>
+    <ul class="newslist" id="newslist"></ul>
+    <div class="newsadd" id="newsadd"><b id="na-title">+ 소식 올리기</b>
+      <div class="na-btns"><button class="btn line" id="na-img">사진·GIF 고르기</button><button class="btn line" id="na-vid">영상 고르기</button></div>
+      <input type="file" id="f-na-img" accept="image/jpeg,image/png,image/gif,image/webp" hidden><input type="file" id="f-na-vid" accept="video/mp4,video/quicktime,video/webm,video/*" hidden>
+      <div class="na-media" id="na-media" hidden></div>
+      <label class="field"><span>제목</span><input id="na-t" placeholder="예: 딸기모찌 시작했어요" maxlength="20"></label>
+      <label class="field"><span>내용</span><textarea rows="2" id="na-x" placeholder="두 줄 정도로 짧게" maxlength="60"></textarea></label>
+      <label class="field"><span>떡 연결</span><select id="news-link"><option value="">연결 안 함</option></select></label>
+      <label class="field"><span>내리는 날</span><input type="date" id="na-until"></label>
+      <p class="help">내리는 날이 되면 손님 화면에서 자동으로 내려갑니다. GIF는 사진처럼 고르면 그대로 움직입니다. 용량이 크면 느려지니 10초 이내의 짧은 것을 권해요. 영상은 소리 없이 자동으로 반복됩니다.</p>
+      <div class="na-act"><button class="btn line" id="na-cancel" hidden>고치기 그만</button><button class="btn fill wide" id="na-save">소식 올리기</button></div></div>
+  </section>
+
+  <!-- 3. 가격표 이미지 보관함 -->
+  <section class="page" id="p-board">
+    <p class="lead">매장에 붙이거나 문자로 보낼 때 쓰는 A3 가격표 이미지입니다. 가격을 고치면 대행사가 새 이미지로 바꿔 드립니다. (이 이미지는 앱의 가격으로 자동으로 다시 만들어지지 않아요)</p>
+    <div class="boards" id="boards"></div>
+  </section>
+
+  <!-- 4. 변경 이력 + 채널 반영 -->
+  <section class="page" id="p-todo">
+    <div class="todo-sum"><b id="todo-n">반영할 가격 0건</b><span>네이버 플레이스 · 카카오맵 · A3 가격표에 옮겨 적어야 합니다. 옮긴 곳은 눌러서 체크해 주세요.</span><a class="btn line" id="todo-sms" href="#">바뀐 목록 문자로 보내기</a></div>
+    <h3 class="sub">네이버·카카오 반영 필요 <small><label class="showdone"><input type="checkbox" id="todo-all"> 다 반영한 것도 보기</label></small></h3>
+    <ul class="changes" id="changes"></ul>
+    <h3 class="sub">변경 이력 <small>누가 · 언제 · 무엇을</small></h3>
+    <div class="logf" id="logf"><button class="on" data-f="all">전체</button><button data-f="s">사모님</button><button data-f="d">대표님</button></div>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <!-- 5. 설정 -->
+  <section class="page" id="p-set">
+    <div class="set-grid">
+      <fieldset><legend>종류(카테고리) 관리 <small>이름·순서 바꾸기</small></legend>
+        <ul class="catlist" id="catlist"></ul>
+        <button class="btn dashed" id="cat-add">+ 종류 추가</button>
+        <button class="btn fill wide" id="cat-save">종류 저장</button>
+        <p class="help">≡ 를 끌어 순서를 바꿉니다. 떡이 들어 있는 종류는 뺄 수 없어요.</p>
+      </fieldset>
+      <fieldset><legend>가격 한 번에 올리기 <small>가격 인상 때</small></legend>
+        <label class="field"><span>종류</span><select id="bulk-cat"></select></label>
+        <label class="field"><span>금액</span><input id="bulk-amt" value="+2,000" inputmode="numeric" aria-label="올릴 금액 (내릴 때는 -)"></label>
+        <p class="help" id="bulk-help">올릴 금액을 적고 [미리 보기]를 누르세요. 내릴 때는 앞에 - 를 붙입니다.</p>
+        <button class="btn fill wide" id="bulk-pv">바뀔 가격 미리 보기</button>
+        <ul class="bulk-list" id="bulk-list" hidden></ul>
+        <button class="btn fill wide" id="bulk-go" hidden>이대로 적용</button>
+        <p class="help">적용하면 ‘반영할 일’에 한꺼번에 올라갑니다.</p>
+      </fieldset>
+      <fieldset class="payset"><legend>예약·결제 설정</legend>
+        <div class="master" id="master"><div><b>온라인 결제 받기</b><small id="master-t"></small></div><button class="sw" role="switch" data-cfg="pay" aria-label="온라인 결제 받기"></button></div>
+        <p class="help">끄면 손님 화면의 수량 버튼과 [담기]가 사라지고 [이 떡 문의하기]만 남습니다. 명절처럼 바쁠 때나 쉬는 날에 끄세요. 이미 들어온 주문은 그대로 남습니다.</p>
+        <h4 class="sub2">받을 결제 수단 <small>지금은 모두 시험 결제</small></h4>
+        <ul class="toggles">
+          <li><div><b><i class="npay-n">N</i> 네이버페이</b><small>연동 전 · 시험 결제</small></div><button class="sw" role="switch" data-cfg="naver" aria-label="네이버페이"></button></li>
+          <li><div><b>신용·체크카드</b></div><button class="sw" role="switch" data-cfg="card" aria-label="신용·체크카드"></button></li>
+          <li><div><b>카카오페이</b></div><button class="sw" role="switch" data-cfg="kakao" aria-label="카카오페이"></button></li>
+          <li><div><b>토스페이</b></div><button class="sw" role="switch" data-cfg="toss" aria-label="토스페이"></button></li>
+          <li><div><b>계좌이체</b><small>입금 확인 뒤 확정 문자를 보냅니다</small></div><button class="sw" role="switch" data-cfg="bank" aria-label="계좌이체"></button></li>
+        </ul>
+        <h4 class="sub2">받는 방법 · 마감</h4>
+        <ul class="toggles">
+          <li><div><b>상동점(무인) 수령</b></div><button class="sw" role="switch" data-pick="sangdong" aria-label="상동점 수령"></button></li>
+          <li><div><b>퀵·배달</b></div><button class="sw" role="switch" data-pick="quick" aria-label="퀵·배달"></button></li>
+        </ul>
+        <label class="field"><span>마감</span><span class="inl">받는 날 <input class="mini" id="p-cutd" inputmode="numeric" maxlength="2" aria-label="마감 며칠 전"> 일 전 <input class="mini" id="p-cuth" inputmode="numeric" maxlength="2" aria-label="마감 시각(0~23시)"> 시까지 (0일 = 당일)</span></label>
+        <p class="help" id="p-deadline-t"></p>
+        <label class="field"><span>시간</span><input id="p-times" maxlength="120" aria-label="받는 시간 (쉼표로 나눔)"></label>
+        <p class="help">받는 시간은 쉼표로 나눠 ‘오전 10시, 오후 2시 30분’처럼 적어요. 손님은 마감이 지난 날과 1시간 안쪽의 시간은 고를 수 없어요.</p>
+        <label class="field"><span>취소</span><span class="inl">받는 날 <input class="mini" id="p-cdays" inputmode="numeric" maxlength="2"> 일 전까지 손님이 취소 요청</span></label>
+        <label class="field"><span>환불</span><textarea rows="3" id="p-refund" maxlength="400"></textarea></label>
+        <button class="btn fill wide" id="p-save">받는 방법·마감·환불 저장</button>
+      </fieldset>
+      <fieldset class="npayset"><legend><i class="npay-n">N</i> 네이버페이 연동</legend>
+        <div class="np-state off"><b>아직 연동 안 됨</b><span>가맹 계약 전이라 지금은 ‘시험 결제’로만 동작합니다. 실제 돈은 오가지 않아요.</span></div>
+        <ol class="np-steps"><li><b>가맹 신청</b><small>네이버페이센터에서 사업자 서류 제출</small></li><li><b>심사 통과</b><small>보통 며칠 걸립니다</small></li><li><b>연동 키 입력</b><small>대행사(바르마케팅)가 입력</small></li><li><b>시험 결제 확인</b><small>100원 결제 후 취소</small></li></ol>
+        <p class="help">연동이 끝나면 손님 화면 결제 수단 맨 위의 네이버페이 버튼이 네이버 결제 창으로 이어집니다. 버튼도 그때 네이버 공식 로고·문구 기준으로 바꿉니다.</p>
+      </fieldset>
+      <fieldset class="storeset"><legend>가게 정보 <small>예시 값 · 사모님 확인 필요</small></legend>
+        <label class="field"><span>전화</span><input id="s-tel" maxlength="20" inputmode="tel"></label>
+        <label class="field"><span>영업</span><input id="s-hours" maxlength="40"></label>
+        <label class="field"><span>띠 문구</span><input id="s-band" maxlength="40"></label>
+        <label class="field"><span>인스타</span><input id="s-insta" maxlength="40"></label>
+        <label class="field"><span>기준일</span><input type="date" id="s-priceDate" aria-label="가격 기준일"></label>
+        <label class="field"><span>대표자</span><input id="s-owner" maxlength="20"></label>
+        <label class="field"><span>사업자</span><input id="s-bizNo" maxlength="20" aria-label="사업자등록번호"></label>
+        <label class="field"><span>통신판매</span><input id="s-mailOrderNo" maxlength="40" aria-label="통신판매업 신고번호"></label>
+        <label class="field"><span>주소</span><input id="s-addr" maxlength="80"></label>
+        <label class="field"><span>본점 지도</span><input id="s-map1" maxlength="300" inputmode="url"></label>
+        <label class="field"><span>상동점 지도</span><input id="s-map2" maxlength="300" inputmode="url"></label>
+        <button class="btn fill wide" id="s-save">가게 정보 저장</button>
+      </fieldset>
+      <fieldset><legend>떡 안내 기본 문구 <small>종류마다 한 번에</small></legend>
+        <label class="field"><span>종류</span><select id="gc-cat"></select></label>
+        <label class="gfield"><span>이런 떡이에요</span><textarea rows="2" id="gc-feat" maxlength="120"></textarea></label>
+        <label class="gfield"><span>보관은 이렇게</span><textarea rows="2" id="gc-keep" maxlength="120"></textarea></label>
+        <label class="gfield"><span>맛있게 먹는 법</span><textarea rows="2" id="gc-eat" maxlength="120"></textarea></label>
+        <p class="help">‘종류 기본 문구 쓰기’를 켜 둔 떡에 모두 바로 반영됩니다. 냉동한 떡은 냉장 해동이나 찜기·전자레인지 가열로만 안내해 주세요.</p>
+        <button class="btn fill wide" id="gc-save">기본 문구 저장</button>
+      </fieldset>
+      <fieldset><legend>로그인 · 휴대폰에 설치</legend>
+        <ul class="people" id="people"></ul>
+        <p class="help">두 사람이 각자 휴대폰·PC에서 같은 내용을 보고 고칩니다. 누가 고쳤는지는 변경 이력에 남습니다.</p>
+        <button class="btn line wide" id="install">홈 화면에 앱처럼 설치하는 방법</button>
+        <button class="btn line wide" id="logout">이 기기에서 나가기</button>
+      </fieldset>
+    </div>
+  </section>
+</div>
+
+<nav class="tabbar" id="tabbar"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 사람 바꾸기 -->
+<div class="dim" id="who-dim"><div class="pop who-pop" role="dialog" aria-modal="true" aria-label="들어올 사람 고르기">
+  <h3>누구로 들어올까요?</h3>
+  <div class="who-pick"><button data-u="s"><i class="av w-s">사</i><b>사모님</b></button><button data-u="d"><i class="av w-d">대</i><b>대표님</b></button></div>
+  <p class="pin-hint dark" id="who-hint">사모님 비밀번호 4자리</p>
+  <div class="pin-dots dark"><i></i><i></i><i></i><i></i></div>
+  <div class="pin-pad dark" id="who-pad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><span></span><button>0</button><button aria-label="지우기">←</button></div>
+  <p class="login-msg dark" id="who-msg" role="alert"></p>
+  <button class="btn line wide" id="who-x">닫기</button>
+</div></div>
+
+<!-- 다른 사람이 방금 고친 경우 -->
+<div class="dim" id="cf-dim"><div class="pop cf-pop" role="alertdialog" aria-modal="true" aria-label="다른 사람이 방금 고쳤어요">
+  <p class="cf-tag">저장하기 전에 확인해 주세요</p>
+  <h3><i class="av w-d" id="cf-av">대</i><span id="cf-title">방금 대표님이 이 떡을 고쳤어요</span></h3>
+  <p class="cf-when" id="cf-when"></p>
+  <table class="cf-diff"><thead><tr><th></th><th id="cf-th1">대표님이 저장한 값</th><th>지금 내가 적은 값</th></tr></thead><tbody id="cf-rows"></tbody></table>
+  <p class="help">같은 떡을 두 사람이 거의 동시에 고친 경우입니다. 어느 쪽을 남길지 골라 주세요.</p>
+  <div class="cf-act"><button class="btn line" id="cf-reload">새로 불러오기<small id="cf-r-s">대표님이 고친 내용으로</small></button><button class="btn fill" id="cf-force">그래도 저장<small>내가 적은 내용으로 덮어쓰기</small></button></div>
+</div></div>
+
+<!-- 비밀번호 바꾸기 -->
+<div class="dim" id="pin-dim"><div class="pop" role="dialog" aria-modal="true" aria-label="비밀번호 바꾸기">
+  <h3 id="pin-title">비밀번호 바꾸기</h3>
+  <label class="field wide-l"><span>지금 내 비밀번호</span><input type="password" id="pin-mine" inputmode="numeric" maxlength="4" autocomplete="current-password"></label>
+  <label class="field wide-l"><span>새 비밀번호</span><input type="password" id="pin-new" inputmode="numeric" maxlength="4" autocomplete="new-password"></label>
+  <label class="field wide-l"><span>새 비밀번호 한 번 더</span><input type="password" id="pin-new2" inputmode="numeric" maxlength="4" autocomplete="new-password"></label>
+  <p class="help">숫자 4자리. 다른 사람 비밀번호를 바꿀 때도 ‘지금 내 비밀번호’를 넣어야 합니다.</p>
+  <div class="cf-act"><button class="btn line" id="pin-x">닫기</button><button class="btn fill" id="pin-go">바꾸기</button></div>
+</div></div>
+
+<script src="assets/api.js"></script>
+<script src="assets/admin.js"></script>
 </body>
 </html>

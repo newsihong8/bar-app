@@ -1,17 +1,16 @@
 {
- "name": "허성원명가 메뉴판 관리",
- "short_name": "메뉴판",
- "start_url": "admin.html",
- "scope": "./",
- "display": "standalone",
- "background_color": "#F6EFE3",
- "theme_color": "#4A3A32",
- "icons": [
-  {
-   "src": "https://lh3.googleusercontent.com/d/1XzffDQ1uhQLy2fssPW6fEdybGB8v7j3a",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  }
- ]
+  "name": "허성원명가 메뉴판 관리",
+  "short_name": "메뉴판",
+  "start_url": "admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6EFE3",
+  "theme_color": "#4A3A32",
+  "icons": [
+    {
+      "src": "assets/logo-round.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
