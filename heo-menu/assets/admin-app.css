@@ -1,0 +1,83 @@
+/* 관리 화면 — 실제 앱에서 더한 것만 (시안 admin.css 는 그대로). 색·글꼴은 theme.css 변수만 씁니다. */
+
+/* 로그인 화면 */
+body.locked .app, body.locked .side, body.locked .tabbar { visibility: hidden; }
+.login { position: fixed; inset: 0; z-index: 95; background: var(--hanji); display: none; align-items: center; justify-content: center; padding: 1rem; }
+body.locked .login { display: flex; }
+.login-card { width: 100%; max-width: 20rem; padding: 1.5rem 1.25rem; }
+.login-logo { width: 3.5rem; height: 3.5rem; border-radius: 50%; margin: 0 auto .5rem; }
+.login-card > p { font-size: 1.25rem; }
+.login-msg { min-height: 1.25rem; margin-top: .7rem; font-size: .8125rem; color: var(--apricot-soft); }
+.login-msg.dark { color: var(--point-deep); text-align: center; }
+.pin-pad button { height: 3rem; display: grid; place-items: center; border-radius: var(--r-s); background: rgba(253,248,239,.1); font-weight: 500; font-size: 1.25rem; color: var(--cream); }
+.pin-pad button:active { background: rgba(253,248,239,.25); }
+.pin-pad.dark button { background: var(--white); border: 1px solid var(--line); color: var(--ink); }
+.pin-pad.dark button:active { background: var(--apricot-soft); }
+.pin-pad button:disabled { opacity: .5; }
+
+/* 위 막대의 '○○도 접속 중' (폰) */
+.also-bar { background: var(--celadon-soft); color: var(--ssuk); font-size: .8125rem; font-weight: 600; text-align: center; padding: .35rem 1rem; }
+@media (min-width: 900px) { .also-bar { display: none !important; } }
+
+/* 수정 화면 */
+.e-empty { display: none; }
+#edit.empty .e-empty { display: block; padding: 2rem 1rem; text-align: center; color: var(--brown-soft); }
+#edit.empty fieldset, #edit.empty .del-item, #edit.empty .edit-foot { display: none; }
+.del-item { color: var(--point-deep) !important; border-color: var(--point-soft) !important; }
+.ph > img { cursor: pointer; }
+.ph .mk { position: absolute; left: .25rem; bottom: .25rem; font-size: .625rem; font-weight: 700; background: rgba(253,248,239,.92); color: var(--ink); padding: .05rem .35rem; border-radius: .2rem; border: 0; }
+.ph.up { display: grid; place-items: center; font-size: .75rem; color: var(--brown); background: var(--apricot-soft); }
+.unit input.u-min { grid-column: 2 / 3; grid-row: 2; min-height: 2.375rem; font-size: .875rem; text-align: right; background: transparent; border-style: dashed; }
+.unit input:nth-child(3) { grid-column: 1 / 2; }
+.unit.bad input:nth-child(1) { border-color: var(--point-deep); }
+.videos .vthumb video { width: 100%; height: 100%; object-fit: cover; }
+.videos a { color: var(--ink); }
+.inl { display: flex; align-items: center; gap: .35rem; font-weight: 400 !important; font-size: .875rem !important; flex-wrap: wrap; }
+.field.wide-l { grid-template-columns: 7.5rem 1fr; }
+
+/* 목록: 끌어서 순서 바꾸기 · 지운 떡 */
+.items li.dragging { background: var(--apricot-soft); box-shadow: var(--shadow); position: relative; z-index: 2; }
+.drag { touch-action: none; user-select: none; -webkit-user-select: none; }
+.items li.deleted { opacity: .6; }
+.items li.deleted .nm b { text-decoration: line-through; }
+.items .restore { min-height: 2.25rem; font-size: .8125rem; padding: 0 .7rem; }
+.items .empty { display: block; padding: 1.5rem; text-align: center; color: var(--brown-soft); cursor: default; }
+
+/* 주문 */
+.testpay { font-size: .8125rem; background: var(--point-soft); color: var(--ink); border-radius: var(--r-m); padding: .55rem .8rem; margin-bottom: .9rem; } .testpay b { color: var(--point-deep); }
+.oact { grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+.oact a.btn { text-decoration: none; }
+.orders .creq { margin-top: .5rem; padding: .45rem .7rem; border-radius: var(--r-s); background: var(--point-soft); color: var(--point-deep); font-size: .8125rem; font-weight: 700; }
+.orders .olink { font-size: .75rem; color: var(--brown-soft); margin-top: .35rem; overflow-wrap: anywhere; }
+.orders .empty, .changes .empty, .log .empty, .newslist .empty { padding: 1.5rem; text-align: center; color: var(--brown-soft); font-size: .875rem; list-style: none; }
+.chips2 .p-off { color: var(--brown-soft); }
+
+/* 이달의 떡 · 소식 */
+.slot select { margin-top: .4rem; }
+.slot.add { display: flex; flex-direction: column; justify-content: center; gap: .5rem; border-style: dashed; }
+.na-media { margin: .6rem 0 .2rem; display: flex; align-items: center; gap: .6rem; font-size: .8125rem; }
+.na-media .th { width: 4rem; height: 4rem; }
+.na-media video, .newslist .th video { width: 100%; height: 100%; object-fit: cover; }
+.na-act { display: flex; gap: .5rem; } .na-act .wide { flex: 1; }
+.newslist .nm small { display: block; }
+.newslist li.off .nm, .newslist li.off .th { opacity: .55; }
+
+/* 반영할 일 */
+.showdone { font-size: .75rem; display: inline-flex; align-items: center; gap: .3rem; font-weight: 500; }
+.showdone input { width: 1rem; min-height: 0; height: 1rem; accent-color: var(--ink); }
+.changes li.alldone { opacity: .6; }
+.log .who.w-s, .log .who.w-d { margin-top: .1rem; }
+.log .who.w-x { background: var(--line); color: var(--ink); }
+
+/* 설정 */
+.catlist li { grid-template-columns: auto 1fr auto auto; }
+.catlist .del { font-size: 1.125rem; }
+.bulk-list { list-style: none; margin-top: .6rem; max-height: 16rem; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--white); font-size: .8125rem; }
+.bulk-list li { display: flex; justify-content: space-between; gap: .5rem; padding: .35rem .6rem; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; } .bulk-list b { color: var(--point-deep); }
+.np-state.off { background: var(--apricot-soft); } .np-state.off b { color: var(--point-deep); }
+.people li { grid-template-columns: auto 1fr auto; }
+
+.dim .pop .field span { font-size: .8125rem; }
+
+[hidden] { display: none !important; }
+.newslist .nedit { min-height: 2rem; font-size: .75rem; margin-top: .25rem; padding: 0 .6rem; }

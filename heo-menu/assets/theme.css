@@ -1,0 +1,47 @@
+/* ============================================================
+   허성원명가 떡 안내 — 테마 (색·글꼴·모서리·그림자 한 곳에 모음)
+   색이나 글꼴을 바꾸려면 이 파일을 고치면 됩니다. (확정안 A의 바탕색·카드색만 variant-a.css 맨 위에서 따로 정함)
+   ============================================================ */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap");
+
+:root {
+  /* 색 */
+  --hanji: #F6EFE3;        /* 바탕 (한지) */
+  --cream: #FDF8EF;        /* 카드 바탕 */
+  --ink: #4A3A32;          /* 제목·띠 (진갈) */
+  --brown: #6E5850;        /* 본문 */
+  --brown-soft: #77665D;   /* 보조 글자 (바탕 대비 4.5:1 이상) */
+  --line: #E3D7C6;         /* 구분선 */
+  --line-strong: #CDBBA5;
+  --point: #D9572B;        /* 포인트 (주홍) — 큰 글자·가격용 */
+  --point-deep: #C2441C;   /* 흰 글자가 올라가는 배지·버튼용 (대비 4.5:1 이상) */
+  --point-soft: #FBE9E0;
+  --apricot: #E8B98F;      /* 보조 (살구) */
+  --apricot-soft: #F6E3CF;
+  --celadon: #A7B5A2;      /* 보조 (연청자) */
+  --celadon-soft: #E6ECE2;
+  --ssuk: #5F7358;         /* 계절 배지 (쑥) */
+  --white: #FFFDF9;
+
+  /* 글꼴 */
+  --font-title: "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", serif;
+  --font-body: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
+  /* 모양 */
+  --r-s: .375rem;
+  --r-m: .75rem;
+  --r-l: 1.125rem;
+  --shadow: 0 .125rem .75rem rgba(74, 58, 50, .08);
+  --shadow-up: 0 -.25rem 1.5rem rgba(74, 58, 50, .16);
+
+  /* 배지 색 */
+  --badge-today: var(--ssuk);
+  --badge-reserve: var(--brown);
+  --badge-new: var(--point-deep);
+  --badge-soldout: #756C64;
+}
+
+/* 글자 크기 기준: 폰 폭에 따라 비율대로 (360px → 약 14.8px, 390px → 16px, 430px → 약 17.6px) */
+html { font-size: clamp(14.5px, 4.1vw, 17.75px); }
+@media (min-width: 768px) { html { font-size: 16px; } }

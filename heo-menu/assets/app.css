@@ -1,0 +1,47 @@
+[hidden] { display: none !important; }
+/* 실제 앱에서 더한 것만 모은 파일 (시안 CSS 는 그대로 두고 이 파일로 덧붙임). 색·글꼴은 theme.css 변수만 씁니다. */
+
+/* 진짜 사진·영상에는 시안의 '사진을 천천히 움직여 흉내' 효과를 쓰지 않음 */
+.m-media.is-video > img, .ns-media.is-video > img { animation: none; }
+.ns-media > video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ns-media > .nophoto span { writing-mode: horizontal-tb; }
+.gal-rail .slide.vid.real { background: var(--ink); }
+.gal-rail .slide video { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--ink); }
+
+/* 불러오기 실패 */
+.loadfail { max-width: 26rem; margin: 4rem auto; padding: 0 1rem; text-align: center; display: grid; gap: .8rem; justify-items: center; }
+.loadfail .logo { height: 4rem; width: auto; }
+
+/* 관리 화면 미리보기 띠 */
+.previewbar { position: sticky; top: 0; z-index: 45; background: var(--point-deep); color: #fff; text-align: center; font-size: .8125rem; font-weight: 600; padding: .45rem 1rem; }
+
+/* 시험 결제 창 · 개인정보 안내 */
+.paytest { position: fixed; inset: 0; z-index: 90; background: rgba(74, 58, 50, .45); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.pt-card { width: 100%; max-width: 24rem; background: var(--cream); border-radius: var(--r-l); padding: 1.25rem; box-shadow: var(--shadow-up); max-height: 90vh; overflow-y: auto; }
+.pt-tag { display: inline-block; font-size: .75rem; font-weight: 700; color: var(--point-deep); background: var(--point-soft); padding: .2rem .6rem; border-radius: 2rem; }
+.pt-card h3 { font-size: 1.25rem; margin: .5rem 0 .2rem; }
+.pt-sum { display: flex; justify-content: space-between; align-items: baseline; padding: .7rem 0; border-bottom: 1px solid var(--line); } .pt-sum small { color: var(--brown-soft); font-size: .8125rem; } .pt-sum b { font-size: 1.375rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pt-note { font-size: .875rem; margin-top: .8rem; line-height: 1.6; } .pt-note b { color: var(--ink); margin-right: .3rem; }
+.pt-act { display: grid; grid-template-columns: 1fr 1.4fr; gap: .5rem; margin-top: 1.1rem; } .pt-act .btn { min-height: 3rem; } .pt-act .btn:only-child { grid-column: 1 / -1; }
+.pt-act .btn-fill { background: var(--point-deep); color: #fff; }
+
+/* 주문서 추가분 */
+.o-rule-txt { font-size: .8125rem; line-height: 1.6; margin: .2rem 0 .8rem; white-space: pre-line; }
+.o-testnote { margin-top: .6rem; font-size: .8125rem; } .o-testnote b { color: var(--point-deep); }
+.o-link-box { display: flex; gap: .5rem; justify-content: center; align-items: center; margin-top: .9rem; flex-wrap: wrap; }
+.o-link-box a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: var(--r-m); background: var(--ink); color: var(--cream); text-decoration: none; font-weight: 600; }
+.o-done-wrap .o-link-box .btn { margin-top: 0; width: auto; min-height: 2.75rem; }
+
+/* 손님 주문 확인 화면 (/o/주문주소) */
+.ov { max-width: 30rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+.ov-top { text-align: center; } .ov-top .logo { height: 3.5rem; width: auto; margin: 0 auto .5rem; display: block; }
+.ov-st { display: flex; justify-content: center; gap: .4rem; flex-wrap: wrap; margin: .6rem 0 .2rem; }
+.ov-st em { font-style: normal; font-size: .8125rem; font-weight: 700; padding: .2rem .7rem; border-radius: 2rem; background: var(--celadon-soft); color: var(--ssuk); }
+.ov-st em.warn { background: var(--point-soft); color: var(--point-deep); } .ov-st em.gray { background: #E7E2DC; color: #5f5750; }
+.ov-hist { list-style: none; margin: 1rem 0 0; padding: .6rem 1rem; background: var(--cream); border: 1px solid var(--line); border-radius: var(--r-m); font-size: .8125rem; }
+.ov-hist li { display: flex; gap: .6rem; padding: .3rem 0; } .ov-hist time { color: var(--brown-soft); font-variant-numeric: tabular-nums; flex: none; }
+.ov-act { display: grid; gap: .5rem; margin-top: 1.2rem; } .ov-act .btn { min-height: 3rem; }
+.ov-act .btn-cancel { border: 1px solid var(--point-deep); color: var(--point-deep); background: var(--cream); }
+.ov-note { font-size: .8125rem; color: var(--brown-soft); text-align: center; margin-top: .8rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.o-times button:disabled, .o-days button:disabled { opacity: .4; text-decoration: line-through; cursor: default; }
