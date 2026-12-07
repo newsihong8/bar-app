@@ -69,6 +69,8 @@ if (top !== self) document.documentElement.remove();   // 다른 페이지 안�
     if (path === '/api/data' && m === 'GET') { if (first) { j = first; first = null; return res(j.data ? 200 : 404, j); } j = await api('data'); }
     else if (path === '/api/data') j = await api('save', { base: (opt.headers || {})['X-Base-Rev'], restore: String(url).includes('restore'), data: JSON.parse(opt.body) });
     else if (path === '/api/rev') j = await api('rev');
+    else if (path === '/api/sg-data' && m === 'GET') j = await api('sget');
+    else if (path === '/api/sg-data') j = await api('sput', body());
     else if (path === '/api/info') j = await api('info');
     else if (path === '/api/backups') { j = await api('backups'); return res(strip(j), j.list || []); }
     else if (path.startsWith('/api/backup/')) { j = await api('backup', { name: decodeURIComponent(path.slice(12)) }); return res(strip(j), j.data || j); }
@@ -90,7 +92,7 @@ if (top !== self) document.documentElement.remove();   // 다른 페이지 안�
     const j = await api('open');
     if (j.s !== 200 || !j.bundle) { SS.removeItem('salimSess'); return start(); }
     first = { rev: j.rev, me: j.me, data: j.data };
-    window.CLOUD = true; window.fetch = bridge;
+    window.CLOUD = true; window.fetch = bridge; window.SG_BUNDLE = j.bundle.sg || '';
     history.replaceState(null, '', location.pathname + (location.hash.startsWith('#setup') ? '' : location.hash));
     form.remove(); q('#lockCss').remove(); document.body.className = '';
     const st = document.createElement('style'); st.textContent = j.bundle.css; document.head.appendChild(st);
