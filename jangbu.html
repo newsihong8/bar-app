@@ -22,7 +22,7 @@
   .lockbox { width: min(360px, 100%); display: grid; gap: .8rem; text-align: center; color: #F3EFE6; }
   .lockbox h1 { font-family: "Iowan Old Style", "AppleMyungjo", "Nanum Myeongjo", serif; font-size: 1.9rem; }
   .lockbox p { color: #B9C4BC; font-size: .95rem; line-height: 1.6; margin-bottom: .4rem; }
-  .lockbox .sealbig { width: 64px; height: 64px; border: 2.5px solid #D9533F; color: #F3EFE6; border-radius: 9px; display: grid; place-items: center; font-family: "AppleMyungjo", serif; font-size: 2.2rem; transform: rotate(-4deg); margin: 0 auto .4rem; }
+  .lockbox .sealbig { min-width: 64px; height: 64px; padding: 0 .7rem; white-space: nowrap; font-weight: 700; width: max-content; border: 2.5px solid #D9533F; color: #F3EFE6; border-radius: 9px; display: grid; place-items: center; font-family: "AppleMyungjo", serif; font-size: 1.8rem; transform: rotate(-4deg); margin: 0 auto .4rem; }
   .lockbox input { font: inherit; border: 1px solid #ffffff33; background: #ffffff10; color: #fff; border-radius: 10px; padding: .85rem 1rem; font-size: 1.1rem; text-align: center; letter-spacing: .15em; width: 100%; }
   .lockbox input:focus { outline: 0; border-color: #fff; } .lockbox input::placeholder { color: #8E9C94; letter-spacing: 0; } .lockbox input[type=text] { letter-spacing: 0; }
   .lockbox button { font: inherit; cursor: pointer; background: #FBF9F4; color: #16241F; border: 0; border-radius: 10px; padding: .9rem; font-size: 1rem; font-weight: 700; } .lockbox button:disabled { opacity: .45; }
@@ -32,7 +32,7 @@
 </head>
 <body class="lock">
 <form id="lockForm" class="lockbox" autocomplete="off">
-  <span class="sealbig">帳</span>
+  <span class="sealbig">살림</span>
   <h1>살림장부</h1>
   <p id="lockMsg">여는 중입니다…</p>
   <input id="pw2" type="password" hidden>
